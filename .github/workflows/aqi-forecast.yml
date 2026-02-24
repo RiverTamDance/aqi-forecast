@@ -1,0 +1,26 @@
+name: AQI Morning Forecast
+
+on:
+  schedule:
+    # 13:00 UTC = 8 AM EST (Nov–Mar) / 9 AM EDT (Mar–Nov)
+    # To flip it for summer, change to: '0 12 * * *'
+    - cron: '0 13 * * *'
+  workflow_dispatch:  # lets you trigger a run manually from the GitHub UI
+
+jobs:
+  send-forecast:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Send AQI forecast email
+        env:
+          GMAIL_ADDRESS:      ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          NOTIFY_EMAIL:       ${{ secrets.NOTIFY_EMAIL }}
+        run: uv run python main.py --once
