@@ -12,6 +12,7 @@ import logging
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import sys
 
@@ -92,7 +93,8 @@ def extract_next_24(data: dict) -> list[dict]:
     no2     = data["hourly"].get("nitrogen_dioxide", [None] * len(times))
     o3      = data["hourly"].get("ozone",            [None] * len(times))
 
-    now = datetime.now().replace(minute=0, second=0, microsecond=0)
+    tz = ZoneInfo(TIMEZONE)
+    now = datetime.now(tz).replace(minute=0, second=0, microsecond=0, tzinfo=None)
     hours = []
     for i, t in enumerate(times):
         dt = datetime.fromisoformat(t)
